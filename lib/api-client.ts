@@ -17,13 +17,19 @@ const baseUrl =
  */
 export const client = createClient<paths>({
   baseUrl,
-  fetch: async (request) =>
-    apiFetch(request.url, {
+  fetch: async (request) => {
+    // Firefox has no Request.body, so read the text instead of testing body.
+    const text =
+      request.method === "GET" || request.method === "HEAD"
+        ? ""
+        : await request.text();
+    return apiFetch(request.url, {
       method: request.method,
       headers: request.headers,
-      body: request.body ? await request.text() : undefined,
+      body: text === "" ? undefined : text,
       signal: request.signal,
-    }),
+    });
+  },
 });
 
 /**
