@@ -63,6 +63,9 @@ function buildHeaders(init: RequestInit): Headers {
   headers.set("Accept", "application/json");
   if (init.body && !(init.body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
+  } else if (!init.body) {
+    // openapi-fetch adds this by default; Fastify rejects it on a request with no body.
+    headers.delete("Content-Type");
   }
   const tokens = getStoredTokens();
   if (tokens?.accessToken) {
