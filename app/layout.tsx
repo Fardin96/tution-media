@@ -58,10 +58,13 @@ const GSC_VERIFICATION = process.env.NEXT_PUBLIC_GSC_VERIFICATION;
 export async function generateMetadata(): Promise<Metadata> {
   const { seo } = await getSiteContent();
   // metadataBase only resolves relative URLs. No canonical here: it would point every page at home.
+  // No openGraph title/description/url here either: every page would share the home page's values.
   return {
     metadataBase: new URL(SITE_URL),
     title: seo.title,
     description: seo.description,
+    openGraph: { type: "website", siteName: "Masters Hub", locale: "en_BD" },
+    twitter: { card: "summary_large_image" },
     ...(GSC_VERIFICATION ? { verification: { google: GSC_VERIFICATION } } : {}),
   };
 }

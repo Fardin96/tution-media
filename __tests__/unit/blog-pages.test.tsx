@@ -133,6 +133,22 @@ describe("generateMetadata", () => {
       title: "First post · Masters Hub",
       description: "Hello",
       alternates: { canonical: "/blog/first-post" },
+      openGraph: {
+        type: "article",
+        title: "First post",
+        description: "Hello",
+        siteName: "Masters Hub",
+        locale: "en_BD",
+      },
+    });
+  });
+
+  it("sets the article openGraph type with the post title", async () => {
+    vi.mocked(publicApiGet).mockResolvedValue({ ok: true, data: post });
+    const meta = await generateMetadata({ params });
+    expect(meta.openGraph).toMatchObject({
+      type: "article",
+      title: "First post",
     });
   });
 

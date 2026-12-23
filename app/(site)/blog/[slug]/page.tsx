@@ -30,10 +30,20 @@ export async function generateMetadata({
   const post = await getBlogPost(slug);
   const alternates = { canonical: `/blog/${encodeURIComponent(slug)}` };
   if (!post.ok) return { title: "Blog · Masters Hub", alternates };
+  const title = `${post.data.title} · Masters Hub`;
+  const description = post.data.excerpt ?? undefined;
+  // A page's openGraph replaces the root one whole, so siteName and locale are repeated here.
   return {
-    title: `${post.data.title} · Masters Hub`,
-    description: post.data.excerpt ?? undefined,
+    title,
+    description,
     alternates,
+    openGraph: {
+      type: "article",
+      title: post.data.title,
+      description,
+      siteName: "Masters Hub",
+      locale: "en_BD",
+    },
   };
 }
 
