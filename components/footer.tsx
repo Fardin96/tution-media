@@ -94,6 +94,15 @@ export function Footer({ footer, cta, hiddenAnchors }: FooterProps) {
                   </Link>
                 </li>
               ))}
+              {/* Not a CMS link: the sitemap page is part of the site itself, so it is always listed. */}
+              <li>
+                <Link
+                  href="/sitemap"
+                  className="text-base leading-6 text-[var(--color-text-secondary)] transition-colors duration-150 hover:text-[var(--color-primary-core)]"
+                >
+                  Sitemap
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -139,18 +148,10 @@ export function Footer({ footer, cta, hiddenAnchors }: FooterProps) {
         {/* Bottom Bar: Divider, Copyright & Social Icons */}
         <div className="mt-16 lg:mt-[100px]">
           <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-            <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-6">
-              <p className="text-base text-[var(--color-neutral-charcoal)]">
-                &copy; {new Date().getFullYear()} {footer.brandName}. All rights
-                reserved.
-              </p>
-              <Link
-                href="/sitemap"
-                className="text-base text-[var(--color-text-secondary)] transition-colors duration-150 hover:text-[var(--color-primary-core)]"
-              >
-                Sitemap
-              </Link>
-            </div>
+            <p className="text-base text-[var(--color-neutral-charcoal)]">
+              &copy; {new Date().getFullYear()} {footer.brandName}. All rights
+              reserved.
+            </p>
 
             {/* Social Media Links */}
             <div className="flex items-center gap-0.5 sm:-mr-2.5">

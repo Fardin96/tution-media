@@ -1,9 +1,13 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { MeshGradient } from "@/components/mesh-gradient/mesh-gradient";
 
 // Shown while a post is fetched on navigation. Same frame as BlogPostView so nothing jumps.
 export default function Loading() {
   return (
-    <main className="flex flex-1 flex-col px-4 pt-[calc(var(--navbar-top-offset)+var(--navbar-height)+32px)] pb-16 sm:px-6 lg:px-8">
+    <MeshGradient
+      as="main"
+      className="flex flex-1 flex-col px-4 pt-[calc(var(--navbar-top-offset)+var(--navbar-height)+32px)] pb-16 sm:px-6 lg:px-8"
+    >
       <div role="status" className="mx-auto flex w-full max-w-3xl flex-col">
         <span className="sr-only">Loading…</span>
         <div aria-hidden="true" className="flex flex-col">
@@ -29,6 +33,6 @@ export default function Loading() {
           </article>
         </div>
       </div>
-    </main>
+    </MeshGradient>
   );
 }

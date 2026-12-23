@@ -10,6 +10,7 @@ import { ApiError } from "@/lib/profile";
 import { formatPostDate, useBlogPost, type BlogPost } from "@/lib/blog";
 import { useRefreshExpiredMedia } from "@/lib/files";
 import { canOptimizeImage } from "@/lib/media";
+import { MeshGradient } from "@/components/mesh-gradient/mesh-gradient";
 
 export function BlogPostView({
   slug,
@@ -25,7 +26,10 @@ export function BlogPostView({
     query.error instanceof ApiError && query.error.status === 404;
 
   return (
-    <main className="flex flex-1 flex-col px-4 pt-[calc(var(--navbar-top-offset)+var(--navbar-height)+32px)] pb-16 sm:px-6 lg:px-8">
+    <MeshGradient
+      as="main"
+      className="flex flex-1 flex-col px-4 pt-[calc(var(--navbar-top-offset)+var(--navbar-height)+32px)] pb-16 sm:px-6 lg:px-8"
+    >
       <div className="mx-auto flex w-full max-w-3xl flex-col">
         <BackLink href="/blog">Blog</BackLink>
 
@@ -98,7 +102,7 @@ export function BlogPostView({
           </article>
         ) : null}
       </div>
-    </main>
+    </MeshGradient>
   );
 }
 
