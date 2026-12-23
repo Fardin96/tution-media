@@ -1,12 +1,14 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { getSession } from "@/lib/auth.server";
 import { BackToTop } from "@/components/back-to-top";
-import { HeaderLink, PageFrame } from "@/components/ui/page-frame";
-import { PublicTutorsPage } from "@/components/browse/public-tutors-page";
-import { TutorCardsSkeleton } from "@/components/browse/find-tutors-page";
-import { breadcrumbSchema } from "@/lib/schema";
+import {
+  PublicTutorsFallback,
+  PublicTutorsFrame,
+  PublicTutorsPage,
+} from "@/components/browse/public-tutors-page";
 import { JsonLd } from "@/components/json-ld";
+import { getPublicTutorsFirstPage } from "@/lib/browse";
+import { breadcrumbSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
   title: "Find tutors · Masters Hub",
@@ -16,42 +18,25 @@ export const metadata: Metadata = {
   alternates: { canonical: "/tutors" },
 };
 
-type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+// Prerendered and refreshed every 60 s. Filters, sort and signed-in state are read in the browser,
+// so the first page of tutors is in the HTML for crawlers and for LCP.
+export const revalidate = 60;
 
 // Public list outside the (site) group, with the same slim frame as the tutor profile page.
-// It sits in the (list) route group so its loading.tsx does not wrap /tutors/[id].
-export default async function PublicTutorsRoute({
-  searchParams,
-}: {
-  searchParams: SearchParams;
-}) {
-  const [signedIn, params] = await Promise.all([
-    getSession().then((session) => session !== null),
-    searchParams,
-  ]);
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (typeof value === "string") query.set(key, value);
-  }
-  const qs = query.toString();
-  const signInHref = `/sign-in?next=${encodeURIComponent(`/tutors${qs ? `?${qs}` : ""}`)}`;
+// The (list) folder is a route group that holds only this page; it has no loading.tsx.
+export default async function PublicTutorsRoute() {
+  const first = await getPublicTutorsFirstPage();
+  const initialPage = first.ok ? first.data : undefined;
   return (
     <>
       <JsonLd
         data={breadcrumbSchema([{ name: "Find tutors", path: "/tutors" }])}
       />
-      <PageFrame
-        signedIn={signedIn}
-        headerAction={
-          signedIn ? undefined : (
-            <HeaderLink href={signInHref}>Sign in</HeaderLink>
-          )
-        }
-      >
-        <Suspense fallback={<TutorCardsSkeleton label="Loading tutors…" />}>
-          <PublicTutorsPage signedIn={signedIn} />
+      <PublicTutorsFrame>
+        <Suspense fallback={<PublicTutorsFallback initialPage={initialPage} />}>
+          <PublicTutorsPage initialPage={initialPage} />
         </Suspense>
-      </PageFrame>
+      </PublicTutorsFrame>
       <BackToTop />
     </>
   );

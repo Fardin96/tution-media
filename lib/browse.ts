@@ -8,6 +8,7 @@ import { client, unwrap, type Schemas } from "./api-client";
 import type { paths } from "./api-types";
 import { queryKeys } from "./query-keys";
 import { SEARCH_TEXT_MAX } from "./tutor-search";
+import { publicApiGet } from "./server-fetch";
 
 // Filter values come from the generated query types, so they match what the API accepts.
 type RequirementQuery = NonNullable<
@@ -221,7 +222,15 @@ export function publicTutorApiFilters(
   };
 }
 
-export function usePublicTutors(filters: PublicTutorFilters, enabled: boolean) {
+/**
+ * `initialPage` is the server-rendered first page of the unfiltered list. The caller passes it only
+ * when the filters match it, so a filtered view never starts from the unfiltered rows.
+ */
+export function usePublicTutors(
+  filters: PublicTutorFilters,
+  enabled: boolean,
+  initialPage?: TutorSearchPage,
+) {
   const apiFilters = publicTutorApiFilters(filters);
   return useInfiniteQuery({
     queryKey: queryKeys.browse.publicTutors(apiFilters),
@@ -231,8 +240,23 @@ export function usePublicTutors(filters: PublicTutorFilters, enabled: boolean) {
     staleTime: 30_000,
     // Keeps the previous filter's rows on screen while the next set loads.
     placeholderData: keepPreviousData,
+    initialData: initialPage
+      ? { pages: [initialPage], pageParams: [undefined] }
+      : undefined,
     enabled,
   });
+}
+
+/**
+ * The first page of the unfiltered list, rendered on the server for signed-out visitors so crawlers
+ * and LCP do not wait on a client fetch. Anonymous, so the same for every visitor. Admin tutor
+ * changes expire the "tutors" tag at once.
+ */
+export function getPublicTutorsFirstPage() {
+  return publicApiGet<TutorSearchPage>(
+    `/api/v1/tutors?limit=${PUBLIC_TUTOR_PAGE}`,
+    { revalidate: 60, tags: ["tutors"] },
+  );
 }
 
 export function useNearbyTutors(radiusMeters: number, enabled: boolean) {
