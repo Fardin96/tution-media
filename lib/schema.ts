@@ -12,7 +12,7 @@ export const organizationSchema = {
       "@id": ORG_ID,
       name: "Masters Hub",
       url: SITE_URL,
-      logo: `${SITE_URL}/assets/ic-demo/Icon.png`,
+      logo: `${SITE_URL}/assets/brand/masters-hub-logo.png`,
     },
     {
       "@type": "WebSite",

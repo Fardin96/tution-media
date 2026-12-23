@@ -1,11 +1,11 @@
 export const categories = [
-  { id: "math", label: "Math", icon: "ic-math" },
-  { id: "physics", label: "Physics", icon: "ic-physics" },
-  { id: "english", label: "English", icon: "ic-english" },
-  { id: "accounting", label: "Accounting", icon: "ic-accounting" },
-  { id: "finance", label: "Finance", icon: "ic-finance" },
-  { id: "art", label: "Art", icon: "ic-art" },
-  { id: "packages", label: "Packages", icon: "ic-packages" },
+  { id: "math", label: "Math", icon: "math" },
+  { id: "physics", label: "Physics", icon: "physics" },
+  { id: "english", label: "English", icon: "english" },
+  { id: "accounting", label: "Accounting", icon: "accounting" },
+  { id: "finance", label: "Finance", icon: "finance" },
+  { id: "art", label: "Art", icon: "art" },
+  { id: "packages", label: "Packages", icon: "packages" },
 ] as const;
 
 export type CategoryId = (typeof categories)[number]["id"];

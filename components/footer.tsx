@@ -52,7 +52,7 @@ export function Footer({ footer, cta, hiddenAnchors }: FooterProps) {
           <div className="flex flex-col gap-4">
             <Link href="/" className="inline-block shrink-0">
               <Image
-                src="/assets/ic-demo/Icon-blue.png"
+                src="/assets/brand/masters-hub-logo-blue.png"
                 alt="Masters Hub"
                 className="aspect-[860/220] h-14 w-auto"
                 width={860}

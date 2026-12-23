@@ -281,7 +281,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           className="px-3"
         >
           <Image
-            src="/assets/ic-demo/Icon-blue.png"
+            src="/assets/brand/masters-hub-logo-blue.png"
             alt="Masters Hub"
             width={860}
             height={220}
@@ -405,7 +405,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             className="shrink-0"
           >
             <Image
-              src="/assets/ic-demo/Icon-blue.png"
+              src="/assets/brand/masters-hub-logo-blue.png"
               alt="Masters Hub"
               width={860}
               height={220}
