@@ -74,19 +74,23 @@ function FaqItem({ faq, n }: { faq: FaqBlock["items"][number]; n: number }) {
           />
         </Accordion.Trigger>
       </Accordion.Header>
-      {/* forceMount keeps closed answers in the HTML for crawlers. Closing: the box animates
-          to 0 over 200ms and visibility flips to hidden only after that delay, so the text
-          stays visible while the box shrinks. Radix zeroes transition-duration while it
-          measures, not transition-delay, which is why the delay is used. Opening has no
-          delay, so the answer shows at once. */}
+      {/* forceMount keeps closed answers in the HTML for crawlers. The height animates as a grid-rows
+          transition on the inner wrapper, not a keyframe animation: a transition never runs on first
+          paint, so closed answers don't collapse while the page loads. It sits on the wrapper because
+          Radix zeroes the Content's transition-duration while it measures. Closing: visibility flips
+          to hidden only after the 200ms delay, so the text stays visible while the box shrinks. */}
       <Accordion.Content
         forceMount
-        className="data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down overflow-hidden transition-[visibility] duration-200 data-[state=closed]:invisible data-[state=closed]:h-0 data-[state=closed]:[transition:visibility_0s_linear_200ms] motion-reduce:animate-none"
+        className="group/answer transition-[visibility] duration-200 data-[state=closed]:invisible data-[state=closed]:[transition:visibility_0s_linear_200ms] motion-reduce:[transition:none]"
       >
-        {/* Figma (border included): question/answer at x=96, 16px between them, 24px bottom. */}
-        <p className="pr-4 pb-5 pl-4 text-sm leading-6 text-[var(--color-text-secondary)] sm:-mt-[7px] sm:pr-[64px] sm:pb-[23px] sm:pl-[95px] sm:text-base">
-          {faq.answer}
-        </p>
+        <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-200 ease-out group-data-[state=open]/answer:grid-rows-[1fr] motion-reduce:transition-none">
+          <div className="min-h-0 overflow-hidden">
+            {/* Figma (border included): question/answer at x=96, 16px between them, 24px bottom. */}
+            <p className="pr-4 pb-5 pl-4 text-sm leading-6 text-[var(--color-text-secondary)] sm:-mt-[7px] sm:pr-[64px] sm:pb-[23px] sm:pl-[95px] sm:text-base">
+              {faq.answer}
+            </p>
+          </div>
+        </div>
       </Accordion.Content>
     </Accordion.Item>
   );
