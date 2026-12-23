@@ -74,7 +74,15 @@ function FaqItem({ faq, n }: { faq: FaqBlock["items"][number]; n: number }) {
           />
         </Accordion.Trigger>
       </Accordion.Header>
-      <Accordion.Content className="data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down overflow-hidden motion-reduce:animate-none">
+      {/* forceMount keeps closed answers in the HTML for crawlers. Closing: the box animates
+          to 0 over 200ms and visibility flips to hidden only after that delay, so the text
+          stays visible while the box shrinks. Radix zeroes transition-duration while it
+          measures, not transition-delay, which is why the delay is used. Opening has no
+          delay, so the answer shows at once. */}
+      <Accordion.Content
+        forceMount
+        className="data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down overflow-hidden transition-[visibility] duration-200 data-[state=closed]:invisible data-[state=closed]:h-0 data-[state=closed]:[transition:visibility_0s_linear_200ms] motion-reduce:animate-none"
+      >
         {/* Figma (border included): question/answer at x=96, 16px between them, 24px bottom. */}
         <p className="pr-4 pb-5 pl-4 text-sm leading-6 text-[var(--color-text-secondary)] sm:-mt-[7px] sm:pr-[64px] sm:pb-[23px] sm:pl-[95px] sm:text-base">
           {faq.answer}

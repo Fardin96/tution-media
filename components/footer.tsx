@@ -30,9 +30,9 @@ export function Footer({ footer, cta, hiddenAnchors }: FooterProps) {
             animated={false}
             className="px-6 pt-16 pb-12 text-center sm:px-12 lg:pt-[88px] lg:pb-14"
           >
-            <h2 className="mx-auto max-w-2xl text-2xl leading-[1.2] font-medium text-balance text-[var(--color-neutral-charcoal)] sm:text-3xl md:text-4xl lg:text-[2.5rem]">
+            <p className="mx-auto max-w-2xl text-2xl leading-[1.2] font-medium text-balance text-[var(--color-neutral-charcoal)] sm:text-3xl md:text-4xl lg:text-[2.5rem]">
               {cta.heading}
-            </h2>
+            </p>
             <p className="mx-auto mt-4 max-w-xl text-base leading-6 text-pretty text-[var(--color-neutral-charcoal)]">
               {cta.text}
             </p>
