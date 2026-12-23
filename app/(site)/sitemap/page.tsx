@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
 import { getSitemapEntries, type RouteGroup } from "@/lib/routes";
 import { breadcrumbSchema } from "@/lib/schema";
+import { MeshGradient } from "@/components/mesh-gradient/mesh-gradient";
 import { JsonLd } from "@/components/json-ld";
 
 export const metadata: Metadata = {
@@ -24,7 +25,10 @@ export default async function SitemapPage() {
         data={breadcrumbSchema([{ name: "Sitemap", path: "/sitemap" }])}
       />
       {/* Same container as the other static pages, so the list sits below the navbar. */}
-      <main className="flex flex-1 flex-col px-4 pt-[calc(var(--navbar-top-offset)+var(--navbar-height)+32px)] pb-16 sm:px-6 lg:px-8">
+      <MeshGradient
+        as="main"
+        className="flex flex-1 flex-col px-4 pt-[calc(var(--navbar-top-offset)+var(--navbar-height)+32px)] pb-16 sm:px-6 lg:px-8"
+      >
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-10">
           <h1 className="text-3xl font-semibold tracking-tight text-balance text-[var(--color-neutral-charcoal)] sm:text-4xl">
             Sitemap
@@ -54,7 +58,7 @@ export default async function SitemapPage() {
             );
           })}
         </div>
-      </main>
+      </MeshGradient>
       <SiteFooter strict />
     </>
   );

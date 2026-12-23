@@ -71,7 +71,7 @@ export function Footer({ footer, cta, hiddenAnchors }: FooterProps) {
                 <span className="text-lg font-semibold">Phone:</span>{" "}
                 {footer.phone}
               </p>
-              <p>
+              <p className="text-[var(--color-neutral-charcoal)]">
                 <span className="text-lg font-semibold">Email:</span>{" "}
                 {footer.email}
               </p>
