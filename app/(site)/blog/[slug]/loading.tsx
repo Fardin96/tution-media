@@ -6,7 +6,7 @@ export default function Loading() {
   return (
     <MeshGradient
       as="main"
-      className="flex flex-1 flex-col px-4 pt-[calc(var(--navbar-top-offset)+var(--navbar-height)+32px)] pb-16 sm:px-6 lg:px-8"
+      className="flex min-h-dvh flex-1 flex-col px-4 pt-[calc(var(--navbar-top-offset)+var(--navbar-height)+32px)] pb-16 sm:px-6 lg:px-8"
     >
       <div role="status" className="mx-auto flex w-full max-w-3xl flex-col">
         <span className="sr-only">Loading…</span>

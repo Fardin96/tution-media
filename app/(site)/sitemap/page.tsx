@@ -27,7 +27,7 @@ export default async function SitemapPage() {
       {/* Same container as the other static pages, so the list sits below the navbar. */}
       <MeshGradient
         as="main"
-        className="flex flex-1 flex-col px-4 pt-[calc(var(--navbar-top-offset)+var(--navbar-height)+32px)] pb-16 sm:px-6 lg:px-8"
+        className="flex min-h-dvh flex-1 flex-col px-4 pt-[calc(var(--navbar-top-offset)+var(--navbar-height)+32px)] pb-16 sm:px-6 lg:px-8"
       >
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-10">
           <h1 className="text-3xl font-semibold tracking-tight text-balance text-[var(--color-neutral-charcoal)] sm:text-4xl">
