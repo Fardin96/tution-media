@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactElement } from "react";
 import { notFound } from "next/navigation";
-import BlogPage from "@/app/(site)/blog/page";
+import BlogPage, {
+  generateMetadata as blogIndexMetadata,
+} from "@/app/(site)/blog/page";
 import BlogPostPage, {
   generateMetadata,
   generateStaticParams,
@@ -57,6 +59,34 @@ beforeEach(() => {
   vi.mocked(notFound).mockClear();
 });
 
+describe("/blog metadata", () => {
+  it("is noindex, follow when the list loaded and is empty", async () => {
+    vi.mocked(publicApiGet).mockResolvedValue({
+      ok: true,
+      data: { posts: [], nextCursor: null },
+    });
+    const meta = await blogIndexMetadata();
+    expect(meta.robots).toEqual({ index: false, follow: true });
+    expect(meta.alternates?.canonical).toBe("/blog");
+  });
+
+  it("stays indexable when the request fails", async () => {
+    vi.mocked(publicApiGet).mockResolvedValue({ ok: false, status: null });
+    const meta = await blogIndexMetadata();
+    expect(meta.robots).toBeUndefined();
+    expect(meta.title).toBe("Blog · Masters Hub");
+    expect(meta.description).toBe(
+      "Articles from Masters Hub for guardians, students and tutors in Bangladesh.",
+    );
+  });
+
+  it("stays indexable when the list has posts", async () => {
+    vi.mocked(publicApiGet).mockResolvedValue({ ok: true, data: list });
+    const meta = await blogIndexMetadata();
+    expect(meta.robots).toBeUndefined();
+  });
+});
+
 describe("/blog", () => {
   it("passes the server's first page to the index", async () => {
     vi.mocked(publicApiGet).mockResolvedValue({ ok: true, data: list });
@@ -99,6 +129,7 @@ describe("generateMetadata", () => {
     await expect(generateMetadata({ params })).resolves.toEqual({
       title: "First post · Masters Hub",
       description: "Hello",
+      alternates: { canonical: "/blog/first-post" },
     });
   });
 
@@ -116,6 +147,7 @@ describe("generateMetadata", () => {
     vi.mocked(publicApiGet).mockResolvedValue({ ok: false, status: 404 });
     await expect(generateMetadata({ params })).resolves.toEqual({
       title: "Blog · Masters Hub",
+      alternates: { canonical: "/blog/first-post" },
     });
   });
 });

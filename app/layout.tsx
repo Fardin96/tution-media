@@ -9,6 +9,7 @@ import { MEDIA_URL_PREFIX } from "@/lib/media";
 import { Toaster } from "@/components/ui/sonner";
 import { Providers } from "./providers";
 import { getSiteContent } from "@/lib/site-content.server";
+import { SITE_URL } from "@/lib/site";
 
 // No `fallback` here: under Turbopack, passing one drops next/font's generated size-adjusted
 // "Manrope Fallback" face, so text reflowed when Manrope arrived. The system stack lives in
@@ -48,7 +49,12 @@ function mediaOrigin(): string | null {
 
 export async function generateMetadata(): Promise<Metadata> {
   const { seo } = await getSiteContent();
-  return { title: seo.title, description: seo.description };
+  // metadataBase only resolves relative URLs. No canonical here: it would point every page at home.
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: seo.title,
+    description: seo.description,
+  };
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

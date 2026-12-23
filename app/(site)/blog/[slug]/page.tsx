@@ -26,10 +26,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const post = await getBlogPost(slug);
-  if (!post.ok) return { title: "Blog · Masters Hub" };
+  const alternates = { canonical: `/blog/${encodeURIComponent(slug)}` };
+  if (!post.ok) return { title: "Blog · Masters Hub", alternates };
   return {
     title: `${post.data.title} · Masters Hub`,
     description: post.data.excerpt ?? undefined,
+    alternates,
   };
 }
 

@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   title: "Find tutors · Masters Hub",
   description:
     "Find tutors by subject, area and gender, or see the newest tutors. Sign in to see full profiles.",
+  // Static on purpose: every query string (sort, filters, cursor) canonicalises to /tutors.
+  alternates: { canonical: "/tutors" },
 };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;

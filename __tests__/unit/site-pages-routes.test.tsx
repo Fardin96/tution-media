@@ -76,6 +76,7 @@ describe("site pages", () => {
       const meta = await metadata();
       expect(meta.title).toBe(`${titles[slug]} · Masters Hub`);
       expect(meta.description).toBe(`${titles[slug]} description`);
+      expect(meta.alternates?.canonical).toBe(`/${slug}`);
     },
   );
 

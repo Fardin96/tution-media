@@ -8,6 +8,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: `${page.title} · Masters Hub`,
     description: page.description,
+    alternates: { canonical: "/terms" },
   };
 }
 
