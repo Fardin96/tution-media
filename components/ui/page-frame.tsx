@@ -37,7 +37,7 @@ export function PageFrame({
           data-home-link
         >
           <Image
-            src="/assets/ic-demo/Icon-blue.png"
+            src="/assets/brand/masters-hub-logo-blue.png"
             alt="Masters Hub"
             width={860}
             height={220}

@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { AuthSplit } from "@/components/auth/auth-split";
 import { safeNext } from "@/lib/safe-next";
 
-export const metadata: Metadata = { title: "Sign in · Masters Hub" };
+// noindex, but follow: Google must fetch the page to see the tag, and its links may still be followed.
+export const metadata: Metadata = {
+  title: "Sign in · Masters Hub",
+  robots: { index: false, follow: true },
+};
 
 export default async function SignInPage({
   searchParams,

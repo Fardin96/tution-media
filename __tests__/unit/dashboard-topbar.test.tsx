@@ -19,7 +19,7 @@ const GOOGLE = "https://lh3.googleusercontent.com/a/picture=s96-c";
 function avatarSrcs(container: HTMLElement) {
   return Array.from(container.querySelectorAll("img"))
     .map((img) => img.getAttribute("src"))
-    .filter((src) => src !== "/assets/ic-demo/Icon-blue.png");
+    .filter((src) => src !== "/assets/brand/masters-hub-logo-blue.png");
 }
 
 /** Avatars refresh expired photo links through the query client, so each render gets one. */

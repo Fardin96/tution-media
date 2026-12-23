@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, type ReactNode } from "react";
+import {
+  Suspense,
+  useEffect,
+  useMemo,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
@@ -12,9 +18,11 @@ import {
   usePublicTutors,
   type PublicTutorFilters,
   type TutorGender,
+  type TutorSearchPage,
 } from "@/lib/browse";
 import { useAreas } from "@/lib/areas";
 import { useSubjects } from "@/lib/subjects";
+import { getStoredTokens } from "@/lib/token-storage";
 import {
   districtsOf,
   placeLabel,
@@ -27,6 +35,7 @@ import { cn } from "@/lib/utils";
 import { card, focusRing, secondaryButton } from "@/components/profile/styles";
 import { enterClass, enterStyle } from "@/components/motion/enter";
 import { BackLink } from "@/components/ui/back-link";
+import { HeaderLink, PageFrame } from "@/components/ui/page-frame";
 import { PendingLabel } from "@/components/ui/pending-label";
 import { EmptyCard, ErrorBlock, FilterSelect, Segmented } from "./browse-ui";
 import { TutorCardsSkeleton } from "./find-tutors-page";
@@ -52,11 +61,123 @@ function urlFor(pathname: string, params: URLSearchParams): string {
   return query ? `${pathname}?${query}` : pathname;
 }
 
+// The tokens live in localStorage, which only the browser has. The server snapshot is "signed out",
+// so the prerendered HTML and the first client render match; the real value applies after hydration.
+// This hook sits in this client file, not lib/token-storage.ts, because lib/api.ts (server code) imports that file.
+function subscribeToStorage(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
+const signedInNow = () => getStoredTokens() !== null;
+const signedInOnServer = () => false;
+
+/** Whether this browser holds tokens. */
+function useSignedIn(): boolean {
+  return useSyncExternalStore(
+    subscribeToStorage,
+    signedInNow,
+    signedInOnServer,
+  );
+}
+
+/**
+ * Chrome for /tutors. It is prerendered, so the signed-in state is read in the browser:
+ * signed-out HTML gets the Sign in link, and the header switches once the tokens are known.
+ */
+export function PublicTutorsFrame({ children }: { children: ReactNode }) {
+  const signedIn = useSignedIn();
+  return (
+    <PageFrame
+      signedIn={signedIn}
+      headerAction={signedIn ? undefined : <SignInLink />}
+    >
+      {children}
+    </PageFrame>
+  );
+}
+
+// `next` keeps the query, so signing in returns to the same filtered list. useSearchParams needs
+// its own Suspense boundary; the plain link is what the static HTML shows.
+function SignInLink() {
+  return (
+    <Suspense
+      fallback={<HeaderLink href="/sign-in?next=%2Ftutors">Sign in</HeaderLink>}
+    >
+      <SignInLinkWithQuery />
+    </Suspense>
+  );
+}
+
+function SignInLinkWithQuery() {
+  const search = useSearchParams().toString();
+  const next = encodeURIComponent(`/tutors${search ? `?${search}` : ""}`);
+  return <HeaderLink href={`/sign-in?next=${next}`}>Sign in</HeaderLink>;
+}
+
+/**
+ * What the server HTML shows for /tutors before the client list takes over. It has the same heading,
+ * filter-bar height and grid as the list, so the first page is readable without JavaScript. Without
+ * a server page (API down, or prefetch off) it shows the loading skeleton.
+ */
+export function PublicTutorsFallback({
+  initialPage,
+}: {
+  initialPage?: TutorSearchPage;
+}) {
+  return (
+    <PublicTutorsIntro>
+      <div className="mt-6 grid gap-6">
+        <div aria-hidden="true" className="h-10" />
+        <div
+          aria-hidden="true"
+          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-[70px]" />
+          ))}
+        </div>
+        {initialPage ? (
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {initialPage.tutors.map((tutor) => (
+              <TutorResultCard key={tutor.id} tutor={tutor} locked />
+            ))}
+          </ul>
+        ) : (
+          <TutorCardsSkeleton label="Loading tutors…" />
+        )}
+      </div>
+    </PublicTutorsIntro>
+  );
+}
+
+// The top of the fallback. Signed-out copy, since the fallback is prerendered; the list swaps in
+// the signed-in back link on the client.
+function PublicTutorsIntro({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <BackLink href="/">Home</BackLink>
+      <h1 className="mt-4 text-2xl font-semibold tracking-tight text-balance text-[var(--color-neutral-charcoal)] sm:text-3xl">
+        Find tutors
+      </h1>
+      <p className="mt-1 text-sm text-pretty text-[var(--color-text-secondary)] sm:text-base">
+        Tutors by subject, area and gender, best rated first.
+      </p>
+      {children}
+    </>
+  );
+}
+
 /**
  * The public tutors list. Every filter lives in the URL, so a reload or a shared link shows the same list.
  * Free text from the landing search (q, location) is swapped for ids once the subject or area list loads.
+ * `initialPage` is the prerendered first page; it is used only for the plain, unfiltered list.
  */
-export function PublicTutorsPage({ signedIn }: { signedIn: boolean }) {
+export function PublicTutorsPage({
+  initialPage,
+}: {
+  initialPage?: TutorSearchPage;
+}) {
+  const signedIn = useSignedIn();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -152,11 +273,6 @@ export function PublicTutorsPage({ signedIn }: { signedIn: boolean }) {
     gender: url.gender,
     emerging: url.emerging,
   };
-  const query = usePublicTutors(listFilters, !resolving);
-  const tutors = dedupeById(
-    query.data?.pages.flatMap((page) => page.tutors) ?? [],
-  );
-
   const hasFilters = [
     url.subject,
     url.area,
@@ -166,6 +282,18 @@ export function PublicTutorsPage({ signedIn }: { signedIn: boolean }) {
     url.location,
   ].some((value) => value !== undefined);
   const emerging = url.emerging === true;
+  // The server page is the plain list only. Any filter or sort keeps the client fetch.
+  const serverPageMatches = !hasFilters && !emerging;
+  const query = usePublicTutors(
+    listFilters,
+    !resolving,
+    // The list API is public and cached, the same for every viewer, so signed-in viewers use it too.
+    serverPageMatches ? initialPage : undefined,
+  );
+  const tutors = dedupeById(
+    query.data?.pages.flatMap((page) => page.tutors) ?? [],
+  );
+
   const here = searchParams.toString()
     ? `${pathname}?${searchParams.toString()}`
     : pathname;

@@ -14,7 +14,7 @@ export default function TagLine({
       style={{ animationDelay: "0ms" }}
     >
       <Image
-        src="/assets/ic/ic-briefcase.png"
+        src="/assets/icons/briefcase.png"
         alt="Masters Hub"
         className="h-auto w-5"
         width={86}

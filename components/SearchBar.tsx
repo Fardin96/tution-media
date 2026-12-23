@@ -352,7 +352,7 @@ export default function SearchBar({
           className=""
           icon={
             <Image
-              src="/assets/ic/ic-search.png"
+              src="/assets/icons/search.png"
               alt=""
               width={20}
               height={20}
@@ -376,7 +376,7 @@ export default function SearchBar({
           className="border-chip-border border-t @xl:border-s @xl:border-t-0"
           icon={
             <Image
-              src="/assets/ic/ic-pin-map.png"
+              src="/assets/icons/map-pin.png"
               alt=""
               width={72}
               height={82}

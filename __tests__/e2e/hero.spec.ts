@@ -112,10 +112,10 @@ test.describe("Hero section", () => {
       "/assets/avatar-demo/Photo-Frame-2.png",
       "/assets/avatar-demo/Photo-Frame-3.png",
       "/assets/avatar-demo/Photo-Frame-4.png",
-      "/assets/ic/ic-search.png",
-      "/assets/ic/ic-pin-map.png",
-      "/assets/ic/ic-briefcase.png",
-      "/assets/ic-demo/Icon.png",
+      "/assets/icons/search.png",
+      "/assets/icons/map-pin.png",
+      "/assets/icons/briefcase.png",
+      "/assets/brand/masters-hub-logo.png",
       "/assets/hero-bg.png",
     ];
     for (const src of paths) {

@@ -2,8 +2,14 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { PublicTutorsPage } from "@/components/browse/public-tutors-page";
+import {
+  PublicTutorsFallback,
+  PublicTutorsFrame,
+  PublicTutorsPage,
+} from "@/components/browse/public-tutors-page";
 import { apiFetch } from "@/lib/api";
+import type { TutorSearchPage } from "@/lib/browse";
+import { STORAGE_KEY } from "@/lib/token-storage";
 
 const SUBJECTS = [
   { id: 1, name: "Mathematics" },
@@ -62,6 +68,7 @@ const TUTOR_1 = {
   instituteName: "University of Dhaka",
   gender: "FEMALE",
   avatarUrl: null,
+  verifiedBadge: false,
   ratingAvg: 4.5,
   ratingCount: 12,
   areas: [{ id: 10, name: "Gulshan" }],
@@ -73,6 +80,7 @@ const TUTOR_2 = {
   instituteName: "BUET",
   gender: "MALE",
   avatarUrl: null,
+  verifiedBadge: false,
   ratingAvg: 0,
   ratingCount: 0,
   areas: [{ id: 11, name: "Dhanmondi" }],
@@ -103,13 +111,26 @@ function listRequests(): URL[] {
     .filter((url) => url.pathname === "/api/v1/tutors");
 }
 
-function renderPage(signedIn = false) {
+/** Signed in means tokens in localStorage, the same place the app keeps them. */
+function setSignedIn(signedIn: boolean) {
+  if (signedIn) {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ accessToken: "access", refreshToken: "refresh" }),
+    );
+  } else {
+    localStorage.removeItem(STORAGE_KEY);
+  }
+}
+
+function renderPage(signedIn = false, initialPage?: TutorSearchPage) {
+  setSignedIn(signedIn);
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   return render(
     <QueryClientProvider client={client}>
-      <PublicTutorsPage signedIn={signedIn} />
+      <PublicTutorsPage initialPage={initialPage} />
     </QueryClientProvider>,
   );
 }
@@ -117,6 +138,7 @@ function renderPage(signedIn = false) {
 beforeEach(() => {
   vi.mocked(apiFetch).mockReset();
   state.router.replace.mockReset();
+  localStorage.clear();
   state.search = "";
   state.subjects = {
     subjects: SUBJECTS,
@@ -297,5 +319,143 @@ describe("PublicTutorsPage cards", () => {
     expect(
       screen.getByRole("heading", { name: "Nusrat Jahan" }),
     ).toBeInTheDocument();
+  });
+});
+
+describe("PublicTutorsPage server first page", () => {
+  it("renders the server page for the plain list without fetching", async () => {
+    renderPage(false, {
+      tutors: [TUTOR_1, TUTOR_2],
+      nextCursor: null,
+    } as TutorSearchPage);
+
+    expect(
+      await screen.findByRole("link", { name: /Nusrat Jahan/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Rafi Ahmed/ }),
+    ).toBeInTheDocument();
+    expect(listRequests()).toHaveLength(0);
+  });
+
+  it("ignores the server page once a filter is in the URL", async () => {
+    state.search = "gender=FEMALE";
+    answerTutors((url) =>
+      url.searchParams.get("gender") === "FEMALE"
+        ? { tutors: [TUTOR_1], nextCursor: null }
+        : { tutors: [TUTOR_2], nextCursor: null },
+    );
+    renderPage(false, {
+      tutors: [TUTOR_2],
+      nextCursor: null,
+    } as TutorSearchPage);
+
+    expect(
+      await screen.findByRole("link", { name: /Nusrat Jahan/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /Rafi Ahmed/ }),
+    ).not.toBeInTheDocument();
+    expect(listRequests().map((url) => url.searchParams.get("gender"))).toEqual(
+      ["FEMALE"],
+    );
+  });
+
+  it("uses the server page for signed-in viewers too", async () => {
+    renderPage(true, {
+      tutors: [TUTOR_1, TUTOR_2],
+      nextCursor: null,
+    } as TutorSearchPage);
+
+    expect(
+      await screen.findByRole("link", { name: "Nusrat Jahan" }),
+    ).toHaveAttribute("href", "/tutors/tutor-1");
+    expect(listRequests()).toHaveLength(0);
+  });
+
+  it("shows the signed-in back link and no Sign in link once tokens are stored", async () => {
+    renderPage(true);
+
+    expect(
+      await screen.findByRole("link", { name: "Dashboard" }),
+    ).toHaveAttribute("href", "/dashboard");
+    expect(
+      screen.queryByRole("link", { name: "Home" }),
+    ).not.toBeInTheDocument();
+  });
+});
+
+describe("PublicTutorsFrame", () => {
+  it("links signed-out visitors to sign-in with the current query", () => {
+    state.search = "gender=FEMALE";
+    setSignedIn(false);
+    const client = new QueryClient();
+    render(
+      <QueryClientProvider client={client}>
+        <PublicTutorsFrame>
+          <p>body</p>
+        </PublicTutorsFrame>
+      </QueryClientProvider>,
+    );
+
+    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
+      "href",
+      "/sign-in?next=%2Ftutors%3Fgender%3DFEMALE",
+    );
+  });
+
+  it("keeps the logo on the dashboard and drops Sign in once signed in", async () => {
+    setSignedIn(true);
+    const client = new QueryClient();
+    render(
+      <QueryClientProvider client={client}>
+        <PublicTutorsFrame>
+          <p>body</p>
+        </PublicTutorsFrame>
+      </QueryClientProvider>,
+    );
+
+    expect(
+      await screen.findByRole("link", { name: "Masters Hub Home" }),
+    ).toHaveAttribute("href", "/dashboard");
+    expect(
+      screen.queryByRole("link", { name: "Sign in" }),
+    ).not.toBeInTheDocument();
+  });
+});
+
+describe("PublicTutorsFallback", () => {
+  it("shows the first page as visible markup, not a skeleton", () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <PublicTutorsFallback
+          initialPage={
+            {
+              tutors: [TUTOR_1, TUTOR_2],
+              nextCursor: null,
+            } as TutorSearchPage
+          }
+        />
+      </QueryClientProvider>,
+    );
+
+    expect(screen.getByRole("heading", { name: "Find tutors" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: /Nusrat Jahan/ })).toBeVisible();
+    expect(screen.getByRole("heading", { name: /Rafi Ahmed/ })).toBeVisible();
+    expect(screen.queryByText("Loading tutors…")).not.toBeInTheDocument();
+  });
+
+  it("shows the loading skeleton when there is no server page", () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <PublicTutorsFallback />
+      </QueryClientProvider>,
+    );
+
+    expect(screen.getByText("Loading tutors…")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute(
+      "href",
+      "/",
+    );
   });
 });

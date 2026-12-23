@@ -1,12 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactElement } from "react";
 import { notFound } from "next/navigation";
-import BlogPage from "@/app/(site)/blog/page";
+import BlogPage, {
+  generateMetadata as blogIndexMetadata,
+} from "@/app/(site)/blog/page";
 import BlogPostPage, {
   generateMetadata,
   generateStaticParams,
 } from "@/app/(site)/blog/[slug]/page";
 import type { BlogPost, BlogPostPage as BlogPostPageData } from "@/lib/blog";
+import { JsonLd } from "@/components/json-ld";
+import { breadcrumbSchema } from "@/lib/schema";
+import { SITE_URL } from "@/lib/site";
 import { publicApiGet } from "@/lib/server-fetch";
 
 vi.mock("@/lib/server-fetch", () => ({ publicApiGet: vi.fn() }));
@@ -57,6 +62,34 @@ beforeEach(() => {
   vi.mocked(notFound).mockClear();
 });
 
+describe("/blog metadata", () => {
+  it("is noindex, follow when the list loaded and is empty", async () => {
+    vi.mocked(publicApiGet).mockResolvedValue({
+      ok: true,
+      data: { posts: [], nextCursor: null },
+    });
+    const meta = await blogIndexMetadata();
+    expect(meta.robots).toEqual({ index: false, follow: true });
+    expect(meta.alternates?.canonical).toBe("/blog");
+  });
+
+  it("stays indexable when the request fails", async () => {
+    vi.mocked(publicApiGet).mockResolvedValue({ ok: false, status: null });
+    const meta = await blogIndexMetadata();
+    expect(meta.robots).toBeUndefined();
+    expect(meta.title).toBe("Blog · Masters Hub");
+    expect(meta.description).toBe(
+      "Articles from Masters Hub for guardians, students and tutors in Bangladesh.",
+    );
+  });
+
+  it("stays indexable when the list has posts", async () => {
+    vi.mocked(publicApiGet).mockResolvedValue({ ok: true, data: list });
+    const meta = await blogIndexMetadata();
+    expect(meta.robots).toBeUndefined();
+  });
+});
+
 describe("/blog", () => {
   it("passes the server's first page to the index", async () => {
     vi.mocked(publicApiGet).mockResolvedValue({ ok: true, data: list });
@@ -99,6 +132,23 @@ describe("generateMetadata", () => {
     await expect(generateMetadata({ params })).resolves.toEqual({
       title: "First post · Masters Hub",
       description: "Hello",
+      alternates: { canonical: "/blog/first-post" },
+      openGraph: {
+        type: "article",
+        title: "First post",
+        description: "Hello",
+        siteName: "Masters Hub",
+        locale: "en_BD",
+      },
+    });
+  });
+
+  it("sets the article openGraph type with the post title", async () => {
+    vi.mocked(publicApiGet).mockResolvedValue({ ok: true, data: post });
+    const meta = await generateMetadata({ params });
+    expect(meta.openGraph).toMatchObject({
+      type: "article",
+      title: "First post",
     });
   });
 
@@ -116,6 +166,7 @@ describe("generateMetadata", () => {
     vi.mocked(publicApiGet).mockResolvedValue({ ok: false, status: 404 });
     await expect(generateMetadata({ params })).resolves.toEqual({
       title: "Blog · Masters Hub",
+      alternates: { canonical: "/blog/first-post" },
     });
   });
 });
@@ -141,5 +192,36 @@ describe("/blog/[slug]", () => {
     vi.mocked(publicApiGet).mockResolvedValue({ ok: false, status: 404 });
     await expect(BlogPostPage({ params })).rejects.toThrow("NEXT_NOT_FOUND");
     expect(notFound).toHaveBeenCalled();
+  });
+
+  it("ends the breadcrumb trail at the post's canonical", async () => {
+    vi.mocked(publicApiGet).mockResolvedValue({ ok: true, data: post });
+    const tree = (await BlogPostPage({ params })) as Tree;
+    const crumb = tree.props.children.find((child) => child?.type === JsonLd);
+    expect(crumb).toBeDefined();
+    const schema = crumb?.props.data as ReturnType<typeof breadcrumbSchema>;
+    expect(schema["@type"]).toBe("BreadcrumbList");
+    expect(schema.itemListElement.map((item) => item.name)).toEqual([
+      "Home",
+      "Blog",
+      "First post",
+    ]);
+    expect(schema.itemListElement.map((item) => item.item)).toEqual([
+      `${SITE_URL}/`,
+      `${SITE_URL}/blog`,
+      `${SITE_URL}/blog/first-post`,
+    ]);
+
+    const meta = await generateMetadata({ params });
+    const canonical = new URL(String(meta.alternates?.canonical), SITE_URL);
+    expect(schema.itemListElement.at(-1)?.item).toBe(canonical.href);
+  });
+
+  it("has no breadcrumb when the post failed to load", async () => {
+    vi.mocked(publicApiGet).mockResolvedValue({ ok: false, status: null });
+    const tree = (await BlogPostPage({ params })) as Tree;
+    expect(tree.props.children.some((child) => child?.type === JsonLd)).toBe(
+      false,
+    );
   });
 });
