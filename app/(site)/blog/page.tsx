@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { BlogIndex } from "@/components/blog/blog-index";
 import { SiteFooter } from "@/components/site-footer";
 import { getBlogFirstPage } from "@/lib/blog";
+import { breadcrumbSchema } from "@/lib/schema";
+import { JsonLd } from "@/components/json-ld";
 
 export async function generateMetadata(): Promise<Metadata> {
   const first = await getBlogFirstPage();
@@ -24,6 +26,7 @@ export default async function BlogPage() {
   return (
     <>
       <BlogIndex initialPage={first.ok ? first.data : undefined} />
+      <JsonLd data={breadcrumbSchema([{ name: "Blog", path: "/blog" }])} />
       <SiteFooter />
     </>
   );

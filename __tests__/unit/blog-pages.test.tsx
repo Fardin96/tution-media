@@ -9,6 +9,9 @@ import BlogPostPage, {
   generateStaticParams,
 } from "@/app/(site)/blog/[slug]/page";
 import type { BlogPost, BlogPostPage as BlogPostPageData } from "@/lib/blog";
+import { JsonLd } from "@/components/json-ld";
+import { breadcrumbSchema } from "@/lib/schema";
+import { SITE_URL } from "@/lib/site";
 import { publicApiGet } from "@/lib/server-fetch";
 
 vi.mock("@/lib/server-fetch", () => ({ publicApiGet: vi.fn() }));
@@ -173,5 +176,36 @@ describe("/blog/[slug]", () => {
     vi.mocked(publicApiGet).mockResolvedValue({ ok: false, status: 404 });
     await expect(BlogPostPage({ params })).rejects.toThrow("NEXT_NOT_FOUND");
     expect(notFound).toHaveBeenCalled();
+  });
+
+  it("ends the breadcrumb trail at the post's canonical", async () => {
+    vi.mocked(publicApiGet).mockResolvedValue({ ok: true, data: post });
+    const tree = (await BlogPostPage({ params })) as Tree;
+    const crumb = tree.props.children.find((child) => child?.type === JsonLd);
+    expect(crumb).toBeDefined();
+    const schema = crumb?.props.data as ReturnType<typeof breadcrumbSchema>;
+    expect(schema["@type"]).toBe("BreadcrumbList");
+    expect(schema.itemListElement.map((item) => item.name)).toEqual([
+      "Home",
+      "Blog",
+      "First post",
+    ]);
+    expect(schema.itemListElement.map((item) => item.item)).toEqual([
+      `${SITE_URL}/`,
+      `${SITE_URL}/blog`,
+      `${SITE_URL}/blog/first-post`,
+    ]);
+
+    const meta = await generateMetadata({ params });
+    const canonical = new URL(String(meta.alternates?.canonical), SITE_URL);
+    expect(schema.itemListElement.at(-1)?.item).toBe(canonical.href);
+  });
+
+  it("has no breadcrumb when the post failed to load", async () => {
+    vi.mocked(publicApiGet).mockResolvedValue({ ok: false, status: null });
+    const tree = (await BlogPostPage({ params })) as Tree;
+    expect(tree.props.children.some((child) => child?.type === JsonLd)).toBe(
+      false,
+    );
   });
 });

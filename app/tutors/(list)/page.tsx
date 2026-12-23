@@ -5,6 +5,8 @@ import { BackToTop } from "@/components/back-to-top";
 import { HeaderLink, PageFrame } from "@/components/ui/page-frame";
 import { PublicTutorsPage } from "@/components/browse/public-tutors-page";
 import { TutorCardsSkeleton } from "@/components/browse/find-tutors-page";
+import { breadcrumbSchema } from "@/lib/schema";
+import { JsonLd } from "@/components/json-ld";
 
 export const metadata: Metadata = {
   title: "Find tutors · Masters Hub",
@@ -35,6 +37,9 @@ export default async function PublicTutorsRoute({
   const signInHref = `/sign-in?next=${encodeURIComponent(`/tutors${qs ? `?${qs}` : ""}`)}`;
   return (
     <>
+      <JsonLd
+        data={breadcrumbSchema([{ name: "Find tutors", path: "/tutors" }])}
+      />
       <PageFrame
         signedIn={signedIn}
         headerAction={

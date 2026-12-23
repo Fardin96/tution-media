@@ -11,6 +11,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { Providers } from "./providers";
 import { getSiteContent } from "@/lib/site-content.server";
 import { SITE_URL } from "@/lib/site";
+import { organizationSchema } from "@/lib/schema";
+import { JsonLd } from "@/components/json-ld";
 
 // No `fallback` here: under Turbopack, passing one drops next/font's generated size-adjusted
 // "Manrope Fallback" face, so text reflowed when Manrope arrived. The system stack lives in
@@ -83,6 +85,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       {GTM_ID ? <GoogleTagManager gtmId={GTM_ID} /> : null}
       <body className="flex min-h-full flex-col">
+        <JsonLd data={organizationSchema} />
         <Providers>{children}</Providers>
         <Toaster />
         <Analytics />

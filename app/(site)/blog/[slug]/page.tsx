@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { BlogPostView } from "@/components/blog/blog-post-view";
 import { SiteFooter } from "@/components/site-footer";
 import { getBlogFirstPage, getBlogPost } from "@/lib/blog";
+import { breadcrumbSchema } from "@/lib/schema";
+import { JsonLd } from "@/components/json-ld";
 
 // Matches the fetch's 5-minute revalidate, so the route is never cached without a deadline.
 export const revalidate = 300;
@@ -46,6 +48,17 @@ export default async function BlogPostPage({
   return (
     <>
       <BlogPostView slug={slug} initialPost={post.ok ? post.data : undefined} />
+      {post.ok ? (
+        <JsonLd
+          data={breadcrumbSchema([
+            { name: "Blog", path: "/blog" },
+            {
+              name: post.data.title,
+              path: `/blog/${encodeURIComponent(slug)}`,
+            },
+          ])}
+        />
+      ) : null}
       <SiteFooter />
     </>
   );

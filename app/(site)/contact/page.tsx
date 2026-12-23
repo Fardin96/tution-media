@@ -5,6 +5,8 @@ import {
   getSiteContentForPage,
   getSitePageForPage,
 } from "@/lib/site-content.server";
+import { breadcrumbSchema } from "@/lib/schema";
+import { JsonLd } from "@/components/json-ld";
 
 const linkClass =
   "inline-flex min-h-11 items-center rounded-md px-1 -mx-1 font-medium text-[var(--color-primary-deep)] underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-core)] focus-visible:ring-offset-2";
@@ -23,6 +25,9 @@ export default async function ContactPage() {
   const { footer } = await getSiteContentForPage();
   return (
     <>
+      <JsonLd
+        data={breadcrumbSchema([{ name: page.title, path: "/contact" }])}
+      />
       <SitePageView page={page}>
         <dl className="flex flex-col gap-6">
           <div className="flex flex-col gap-1">
