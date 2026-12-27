@@ -17,13 +17,17 @@ import { useRefreshExpiredMedia } from "@/lib/files";
 import { PendingLabel } from "@/components/ui/pending-label";
 import { useIntentPrefetch } from "@/lib/prefetch";
 import { enterClass, enterStyle } from "@/components/motion/enter";
+import { MeshGradient } from "@/components/mesh-gradient/mesh-gradient";
 
 export function BlogIndex({ initialPage }: { initialPage?: BlogPostPage }) {
   const query = useBlogPosts(initialPage);
   const posts = query.data?.pages.flatMap((page) => page.posts) ?? [];
 
   return (
-    <main className="flex flex-1 flex-col px-4 pt-[calc(var(--navbar-top-offset)+var(--navbar-height)+40px)] pb-16 sm:px-6 lg:px-8">
+    <MeshGradient
+      as="main"
+      className="flex min-h-dvh flex-1 flex-col px-4 pt-[calc(var(--navbar-top-offset)+var(--navbar-height)+40px)] pb-16 sm:px-6 lg:px-8"
+    >
       <div className="mx-auto flex w-full max-w-5xl flex-col">
         <h1 className="text-3xl font-semibold tracking-tight text-balance text-[var(--color-neutral-charcoal)] sm:text-4xl">
           Blog
@@ -98,7 +102,7 @@ export function BlogIndex({ initialPage }: { initialPage?: BlogPostPage }) {
           )}
         </div>
       </div>
-    </main>
+    </MeshGradient>
   );
 }
 

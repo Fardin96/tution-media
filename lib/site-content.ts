@@ -103,23 +103,23 @@ export const STEP_ICON_META: Record<
   { icon: string; hue: string; label: string }
 > = {
   signup: {
-    icon: "/assets/ic/ic-singup.png",
+    icon: "/assets/icons/sign-up.png",
     hue: "#0066ff",
     label: "Sign up",
   },
   details: {
-    icon: "/assets/ic/ic-upload.png",
+    icon: "/assets/icons/upload.png",
     hue: "#ff9900",
     label: "Details",
   },
-  search: { icon: "/assets/ic/ic-search.png", hue: "#002b6b", label: "Search" },
+  search: { icon: "/assets/icons/search.png", hue: "#002b6b", label: "Search" },
   documents: {
-    icon: "/assets/ic/ic-briefcase.png",
+    icon: "/assets/icons/briefcase.png",
     hue: "#002b6b",
     label: "Documents",
   },
   discovered: {
-    icon: "/assets/ic/ic-discovered.png",
+    icon: "/assets/icons/discover.png",
     hue: "#aa16ef",
     label: "Discovered",
   },
@@ -129,8 +129,8 @@ export const SOCIAL_META: Record<
   SocialPlatform,
   { name: string; icon: string }
 > = {
-  instagram: { name: "Instagram", icon: "/assets/ic/social/insta.png" },
-  telegram: { name: "Telegram", icon: "/assets/ic/social/telegram.png" },
-  tiktok: { name: "TikTok", icon: "/assets/ic/social/tiktok.png" },
-  youtube: { name: "YouTube", icon: "/assets/ic/social/utube.png" },
+  instagram: { name: "Instagram", icon: "/assets/icons/social/instagram.png" },
+  telegram: { name: "Telegram", icon: "/assets/icons/social/telegram.png" },
+  tiktok: { name: "TikTok", icon: "/assets/icons/social/tiktok.png" },
+  youtube: { name: "YouTube", icon: "/assets/icons/social/youtube.png" },
 };

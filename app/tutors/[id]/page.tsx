@@ -28,6 +28,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title: result.ok
       ? `${result.data.tutor.name} · Masters Hub`
       : "Tutor · Masters Hub",
+    alternates: { canonical: `/tutors/${encodeURIComponent(id)}` },
   };
 }
 

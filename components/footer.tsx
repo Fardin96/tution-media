@@ -30,9 +30,9 @@ export function Footer({ footer, cta, hiddenAnchors }: FooterProps) {
             animated={false}
             className="px-6 pt-16 pb-12 text-center sm:px-12 lg:pt-[88px] lg:pb-14"
           >
-            <h2 className="mx-auto max-w-2xl text-2xl leading-[1.2] font-medium text-balance text-[var(--color-neutral-charcoal)] sm:text-3xl md:text-4xl lg:text-[2.5rem]">
+            <p className="mx-auto max-w-2xl text-2xl leading-[1.2] font-medium text-balance text-[var(--color-neutral-charcoal)] sm:text-3xl md:text-4xl lg:text-[2.5rem]">
               {cta.heading}
-            </h2>
+            </p>
             <p className="mx-auto mt-4 max-w-xl text-base leading-6 text-pretty text-[var(--color-neutral-charcoal)]">
               {cta.text}
             </p>
@@ -52,7 +52,7 @@ export function Footer({ footer, cta, hiddenAnchors }: FooterProps) {
           <div className="flex flex-col gap-4">
             <Link href="/" className="inline-block shrink-0">
               <Image
-                src="/assets/ic-demo/Icon-blue.png"
+                src="/assets/brand/masters-hub-logo-blue.png"
                 alt="Masters Hub"
                 className="aspect-[860/220] h-14 w-auto"
                 width={860}
@@ -71,7 +71,7 @@ export function Footer({ footer, cta, hiddenAnchors }: FooterProps) {
                 <span className="text-lg font-semibold">Phone:</span>{" "}
                 {footer.phone}
               </p>
-              <p>
+              <p className="text-[var(--color-neutral-charcoal)]">
                 <span className="text-lg font-semibold">Email:</span>{" "}
                 {footer.email}
               </p>
@@ -94,6 +94,15 @@ export function Footer({ footer, cta, hiddenAnchors }: FooterProps) {
                   </Link>
                 </li>
               ))}
+              {/* Not a CMS link: the sitemap page is part of the site itself, so it is always listed. */}
+              <li>
+                <Link
+                  href="/sitemap"
+                  className="text-base leading-6 text-[var(--color-text-secondary)] transition-colors duration-150 hover:text-[var(--color-primary-core)]"
+                >
+                  Sitemap
+                </Link>
+              </li>
             </ul>
           </div>
 

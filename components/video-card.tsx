@@ -141,7 +141,7 @@ function PlayState({ playing }: { playing: boolean }) {
             key="play"
             {...swap}
             // Triangle's visual centre sits left of its box; nudge it right.
-            className="absolute ml-0.5 size-[18px] bg-current [mask:url(/assets/ic/ic-play.png)_center/contain_no-repeat]"
+            className="absolute ml-0.5 size-[18px] bg-current [mask:url(/assets/icons/play.png)_center/contain_no-repeat]"
           />
         )}
       </AnimatePresence>

@@ -909,7 +909,7 @@ export function TopBar({
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" data-home-link className={cn("rounded-lg", focusRing)}>
           <Image
-            src="/assets/ic-demo/Icon-blue.png"
+            src="/assets/brand/masters-hub-logo-blue.png"
             alt="Masters Hub home"
             width={860}
             height={220}

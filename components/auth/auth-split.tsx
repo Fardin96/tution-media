@@ -238,7 +238,7 @@ function BrandPanel() {
           className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-primary-core)]"
         >
           <Image
-            src="/assets/ic-demo/Icon-blue.png"
+            src="/assets/brand/masters-hub-logo-blue.png"
             alt="Masters Hub"
             width={860}
             height={220}

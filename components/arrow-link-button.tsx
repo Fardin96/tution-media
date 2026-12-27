@@ -19,7 +19,7 @@ export function ArrowGlyph({ className }: { className?: string }) {
     <span
       aria-hidden
       className={cn(
-        "size-3.5 shrink-0 [mask:url(/assets/ic/ic-arrow-up.png)_center/contain_no-repeat]",
+        "size-3.5 shrink-0 [mask:url(/assets/icons/arrow-up.png)_center/contain_no-repeat]",
         className,
       )}
     />

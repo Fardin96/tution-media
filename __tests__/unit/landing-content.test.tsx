@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { Faq } from "@/components/faq";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
@@ -36,6 +36,48 @@ describe("Faq", () => {
       .map((el) => el.textContent)
       .filter((text) => /^\d\d$/.test(text ?? ""));
     expect(numbers).toEqual(["01", "02", "03", "04", "05", "06"]);
+  });
+
+  it("puts every answer in the HTML, and only the open one is visible", () => {
+    const { container } = render(<Faq content={D.faq} />);
+    const regions = Array.from(container.querySelectorAll('[role="region"]'));
+    expect(regions).toHaveLength(D.faq.items.length);
+
+    D.faq.items.forEach((item) => {
+      expect(screen.getByText(item.answer)).toBeInTheDocument();
+    });
+
+    const openIndex = D.faq.openIndex ?? -1;
+    expect(screen.getByText(D.faq.items[openIndex].answer)).toBeVisible();
+    // jsdom does not load Tailwind, so closed answers are checked by state and class, not toBeVisible.
+    const closed = screen
+      .getByText(D.faq.items[0].answer)
+      .closest('[role="region"]');
+    expect(closed).toHaveAttribute("data-state", "closed");
+    expect(closed).toHaveClass("data-[state=closed]:invisible");
+  });
+
+  it("opens a closed item on click and closes the one that was open", () => {
+    render(<Faq content={D.faq} />);
+    const openIndex = D.faq.openIndex ?? -1;
+    const previous = screen.getByRole("button", {
+      name: D.faq.items[openIndex].question,
+    });
+    const next = screen.getByRole("button", {
+      name: D.faq.items[0].question,
+    });
+    expect(next).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(next);
+
+    expect(next).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText(D.faq.items[0].answer)).toBeVisible();
+    expect(previous).toHaveAttribute("aria-expanded", "false");
+    expect(
+      screen
+        .getByText(D.faq.items[openIndex].answer)
+        .closest('[role="region"]'),
+    ).toHaveAttribute("data-state", "closed");
   });
 });
 

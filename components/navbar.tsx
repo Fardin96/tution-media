@@ -45,7 +45,7 @@ export function Navbar({ links, cta }: NavbarProps) {
         >
           {/* Declared at the file's real 732x212: a wrong ratio sized the logo before it loaded and pushed the header. */}
           <Image
-            src="/assets/ic-demo/Icon.png"
+            src="/assets/brand/masters-hub-logo.png"
             alt="Masters Hub"
             className="aspect-[732/212] h-11 w-auto sm:h-14"
             width={732}

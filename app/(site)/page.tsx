@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { MeshGradient } from "@/components/mesh-gradient/mesh-gradient";
 import TagLine from "@/components/TagLine";
 import SearchBar from "@/components/SearchBar";
@@ -12,6 +13,8 @@ import { Faq } from "@/components/faq";
 import { Footer } from "@/components/footer";
 import { hiddenAnchors } from "@/lib/site-content";
 import { getSiteContentForPage } from "@/lib/site-content.server";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
   const content = await getSiteContentForPage();

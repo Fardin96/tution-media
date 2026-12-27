@@ -58,7 +58,7 @@ export function CategoryTabs({
                   aria-hidden
                   className="size-6 shrink-0 bg-current"
                   style={{
-                    mask: `url(/assets/ic/ic-categories/${c.icon}.png) center/contain no-repeat`,
+                    mask: `url(/assets/icons/categories/${c.icon}.png) center/contain no-repeat`,
                   }}
                 />
               ) : (

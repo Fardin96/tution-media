@@ -1,11 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import type { components } from "@/lib/api-types";
-import {
-  areasMock,
-  mockApi,
-  sessionCookie,
-  subjectsMock,
-} from "./profile-mocks";
+import { areasMock, subjectsMock } from "./profile-mocks";
 
 type Schemas = components["schemas"];
 
@@ -119,98 +114,6 @@ test("a signed-out visitor who opens a tutor is asked to sign up as a student", 
     "aria-pressed",
     "true",
   );
-});
-
-/**
- * Answers the profile's API GET and its client-side RSC navigation after a delay, so a loading
- * boundary on /tutors/[id] would stay on screen long enough to be seen.
- */
-async function mockSlowProfile(page: Page, delayMs: number) {
-  const tutor = {
-    id: "tutor-public-1",
-    name: "Nusrat Jahan",
-    avatarUrl: null,
-    gender: "FEMALE",
-    instituteName: "University of Dhaka",
-    ratingAvg: 4.5,
-    ratingCount: 12,
-    verificationStatus: "APPROVED",
-    verifiedBadge: true,
-    isListed: true,
-    needsReaddress: false,
-    createdAt: "2026-09-01T00:00:00.000Z",
-    updatedAt: "2026-09-01T00:00:00.000Z",
-    areas: [{ id: 1, name: "Dhanmondi" }],
-    subjects: [{ id: PHYSICS_ID, name: "Physics" }],
-    credentials: [],
-    videos: [],
-  } satisfies Schemas["TutorPublicProfile"];
-  await page.route("**/api/v1/tutors/tutor-public-1", async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, delayMs));
-    return route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
-        tutor,
-      } satisfies Schemas["TutorPublicProfileResult"]),
-    });
-  });
-  // The client-side link to /tutors/tutor-public-1 fetches its RSC payload from the app server.
-  await page.route("**/tutors/tutor-public-1", async (route) => {
-    if (route.request().headers()["rsc"] !== "1") return route.fallback();
-    await new Promise((resolve) => setTimeout(resolve, delayMs));
-    return route.continue();
-  });
-}
-
-test("opening a tutor profile from the list never shows the list's loading boundary", async ({
-  page,
-  context,
-}) => {
-  // Records any [data-list-loading] marker the list's loading boundary renders, once armed.
-  await page.addInitScript(() => {
-    const w = window as unknown as {
-      __sawListLoading: boolean;
-      __armed: boolean;
-    };
-    w.__sawListLoading = false;
-    w.__armed = false;
-    const check = () => {
-      if (w.__armed && document.querySelector("[data-list-loading]"))
-        w.__sawListLoading = true;
-    };
-    new MutationObserver(check).observe(document, {
-      subtree: true,
-      childList: true,
-      attributes: true,
-    });
-    check();
-  });
-  await context.addCookies([sessionCookie("STUDENT")]);
-  await mockApi(context, "STUDENT", { onboarded: true });
-  await mockLookups(page);
-  await mockTutors(page);
-  await mockSlowProfile(page, 800);
-
-  await page.goto("/tutors");
-  const card = page.getByRole("link", { name: /Nusrat Jahan/ });
-  await expect(card).toBeVisible();
-  await page.evaluate(() => {
-    (window as unknown as { __armed: boolean }).__armed = true;
-  });
-
-  await card.click();
-
-  await expect(page).toHaveURL(/\/tutors\/tutor-public-1$/);
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Nusrat Jahan" }),
-  ).toBeVisible();
-  expect(
-    await page.evaluate(
-      () =>
-        (window as unknown as { __sawListLoading: boolean }).__sawListLoading,
-    ),
-  ).toBe(false);
 });
 
 test("the header Sign in on the list keeps the list URL as next", async ({

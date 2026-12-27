@@ -6,6 +6,7 @@ import { OnboardingWizard } from "@/components/profile/onboarding-wizard";
 
 export const metadata: Metadata = {
   title: "Set up your profile · Masters Hub",
+  robots: { index: false, follow: true },
 };
 
 export default async function OnboardingPage({
